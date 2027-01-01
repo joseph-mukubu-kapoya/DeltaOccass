@@ -1,0 +1,26 @@
+# Environnement Python
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Fichiers produits par MLflow et par l'entrainement
+mlruns/
+mlartifacts/
+mlflow.db
+model.pkl
+model/
+rapport.xml
+
+# Enonces du module : ne pas publier
+docs/tp/
+
+# Donnees : seuls les deux fichiers Ford sont versionnes
+data/*.csv
+!data/ford.csv
+!data/ford_clean.csv
+
+# Secrets
+.env
+*.token
