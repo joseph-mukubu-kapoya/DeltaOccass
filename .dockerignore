@@ -1,4 +1,4 @@
-# Fichiers inutiles dans l'image de l'API
+# Seuls requirements.txt et api/ servent à construire l'image
 .git/
 .github/
 venv/
@@ -7,12 +7,11 @@ mlartifacts/
 mlflow.db
 **/__pycache__/
 .pytest_cache/
+pytest-cache-files-*/
 notebooks/
 docs/
 Docs/
+data/
 jenkins/
 k8s/
-# ford_clean.csv reste disponible : le service d'enregistrement en a besoin
-data/*.csv
-!data/ford_clean.csv
 .env

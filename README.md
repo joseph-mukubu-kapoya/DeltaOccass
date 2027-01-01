@@ -77,6 +77,22 @@ Réponse :
 
 Une donnée invalide (année 2060, modèle inconnu, kilométrage négatif) est refusée avec le code 422.
 
+## Tout démarrer avec Docker
+
+```powershell
+docker compose -f docker/docker-compose.yml up -d --build
+```
+
+Cette commande démarre MLflow (http://localhost:5000), y inscrit le champion au premier lancement, puis démarre l'API (http://localhost:8000/docs). Les ports 5000 et 8000 doivent être libres.
+
+```powershell
+python tests/test_api.py                               # essayer l'API
+docker compose -f docker/docker-compose.yml logs api   # lire ses messages
+docker compose -f docker/docker-compose.yml down       # arrêter, en gardant les données
+```
+
+Ce champion est entraîné sur toutes les données, celui de `register_model.py` sur 80 % : les prix diffèrent donc un peu (11 350 £ au lieu de 11 179 £ pour l'exemple).
+
 ## Organisation du dépôt
 
 | Dossier | Contenu |
@@ -87,6 +103,7 @@ Une donnée invalide (année 2060, modèle inconnu, kilométrage négatif) est r
 | `registry/` | Inscription, chargement et export du modèle champion |
 | `api/` | API FastAPI |
 | `tests/` | Tests de l'API |
+| `docker/` | Image de l'API et Docker Compose |
 | `docs/` | Réflexion sur les choix du projet |
 
 ## Branches

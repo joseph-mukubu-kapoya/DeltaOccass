@@ -68,3 +68,11 @@ Nous avons aussi essayé une forêt de profondeur 20 sans minimum par feuille : 
 **Pourquoi un pipeline plutôt que `get_dummies` comme dans les TP ?** L'encodage est enregistré avec le modèle. L'API envoie les données telles quelles et ne peut pas les encoder autrement qu'à l'entraînement.
 
 **Pourquoi des bornes strictes dans l'API ?** Une année 2060 ou un modèle « Clio » donnerait un prix sans valeur. L'API répond 422 et indique le champ en cause.
+
+## Partie 5 : Docker
+
+**Pourquoi un service `enregistrement` ?** Au premier démarrage, le serveur MLflow est vide et l'API ne trouverait pas de champion. Ce service entraîne et inscrit le modèle, puis s'arrête. L'API attend qu'il ait fini : une seule commande suffit, même après un `git clone`. Aux démarrages suivants, il voit que le champion existe et ne fait rien.
+
+**Pourquoi installer les bibliothèques avant de copier le code ?** Docker garde en cache les étapes inchangées. Modifier `app.py` ne relance pas l'installation.
+
+**Pourquoi `http://mlflow:5000` et non `localhost` ?** Dans un conteneur, `localhost` désigne ce conteneur lui-même. Compose donne à chaque service une adresse qui porte son nom.
