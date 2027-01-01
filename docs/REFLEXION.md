@@ -76,3 +76,13 @@ Nous avons aussi essayé une forêt de profondeur 20 sans minimum par feuille : 
 **Pourquoi installer les bibliothèques avant de copier le code ?** Docker garde en cache les étapes inchangées. Modifier `app.py` ne relance pas l'installation.
 
 **Pourquoi `http://mlflow:5000` et non `localhost` ?** Dans un conteneur, `localhost` désigne ce conteneur lui-même. Compose donne à chaque service une adresse qui porte son nom.
+
+## Partie 6 : la CI/CD
+
+**Pourquoi entraîner le modèle dans le pipeline ?** Le modèle est un fichier binaire de 47 Mo, absent de Git. Les données et `random_state` étant fixés, le pipeline le recrée à chaque fois.
+
+**Pourquoi publier seulement depuis `develop` ?** Les branches `projet-*` contiennent du travail en cours. Elles sont testées, mais seule la version fusionnée est livrée.
+
+**Pourquoi démarrer le conteneur avant de publier ?** Les tests vérifient le code, pas l'image. Une image à laquelle il manquerait le modèle passerait les tests et planterait au démarrage.
+
+**Que fait le webhook ?** À chaque push, GitHub prévient Jenkins. ngrok est nécessaire parce que Jenkins tourne sur notre poste, que GitHub ne peut pas joindre.

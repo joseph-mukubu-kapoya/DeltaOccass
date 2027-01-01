@@ -93,6 +93,29 @@ docker compose -f docker/docker-compose.yml down       # arrêter, en gardant le
 
 Ce champion est entraîné sur toutes les données, celui de `register_model.py` sur 80 % : les prix diffèrent donc un peu (11 350 £ au lieu de 11 179 £ pour l'exemple).
 
+## CI/CD
+
+À chaque push sur `develop` ou `projet-*`, [GitHub Actions](.github/workflows/ci.yml) installe les bibliothèques, entraîne le modèle, lance les tests, construit l'image et vérifie que le conteneur répond. Depuis `develop` seulement, l'image est publiée :
+
+```powershell
+docker pull ghcr.io/joseph-mukubu-kapoya/prix-voiture-api:latest
+docker run --rm -p 8000:8000 ghcr.io/joseph-mukubu-kapoya/prix-voiture-api:latest
+```
+
+Si le paquet est privé, il faut d'abord `docker login ghcr.io`.
+
+### Jenkins et son webhook
+
+Le [Jenkinsfile](Jenkinsfile) reprend les mêmes étapes.
+
+1. Démarrer le serveur : `docker compose -f jenkins/docker-compose.yml up -d --build`, puis ouvrir http://localhost:8081. Le mot de passe initial s'affiche avec `docker exec jenkins-prix-voiture cat /var/jenkins_home/secrets/initialAdminPassword`. Les plugins sont déjà dans l'image : choisir « Select plugins to install », puis « None ».
+2. Dans *Manage Jenkins > Credentials*, ajouter un identifiant « Username with password » d'ID `github-pat` : le compte GitHub propriétaire du dépôt et un jeton avec les droits `repo` et `write:packages`. Le jeton n'est écrit nulle part ailleurs.
+3. Créer un job *Multibranch Pipeline* nommé `prix-voiture-api`, source GitHub, filtre de branches `develop projet-*`.
+4. Ouvrir un tunnel : `ngrok http 8081`.
+5. Sur GitHub, *Settings > Webhooks > Add webhook* : adresse `https://<adresse-ngrok>/github-webhook/` (avec la barre finale), type `application/json`, événement « push ».
+
+Fermer ngrok après usage : il rend Jenkins visible depuis Internet.
+
 ## Organisation du dépôt
 
 | Dossier | Contenu |
@@ -104,6 +127,9 @@ Ce champion est entraîné sur toutes les données, celui de `register_model.py`
 | `api/` | API FastAPI |
 | `tests/` | Tests de l'API |
 | `docker/` | Image de l'API et Docker Compose |
+| `ci/` | Entraînement dans la CI |
+| `.github/workflows/` | Pipeline GitHub Actions |
+| `jenkins/` | Serveur Jenkins (image et plugins) |
 | `docs/` | Réflexion sur les choix du projet |
 
 ## Branches

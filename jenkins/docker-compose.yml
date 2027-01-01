@@ -1,0 +1,23 @@
+# Serveur Jenkins : http://localhost:8081
+#   docker compose -f jenkins/docker-compose.yml up -d --build
+name: prix-voiture-jenkins
+
+services:
+  jenkins:
+    build: .
+    container_name: jenkins-prix-voiture
+    # root : nécessaire pour utiliser le socket de Docker Desktop.
+    # Acceptable sur un poste personnel, pas en entreprise
+    user: root
+    ports:
+      # 8081 sur le poste : le 8080 est souvent déjà pris
+      - "8081:8080"
+    volumes:
+      # la configuration et l'historique survivent au conteneur
+      - jenkins-data:/var/jenkins_home
+      # Jenkins utilise le moteur Docker du poste
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  jenkins-data:
