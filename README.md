@@ -116,6 +116,33 @@ Le [Jenkinsfile](Jenkinsfile) reprend les mêmes étapes.
 
 Fermer ngrok après usage : il rend Jenkins visible depuis Internet.
 
+## Kubernetes
+
+Il faut Minikube, et l'image construite avec le modèle :
+
+```powershell
+python ci/entrainer_ci.py
+docker build -f docker/Dockerfile -t prix-voiture-api:1.0 .
+minikube start --driver=docker --cpus=2 --memory=2200
+minikube image load prix-voiture-api:1.0
+kubectl create namespace prix-voiture
+kubectl apply -f k8s/
+kubectl rollout status deployment/prix-voiture-api -n prix-voiture
+minikube service prix-voiture-api -n prix-voiture --url   # laisser ouvert, puis tester l'adresse affichée
+```
+
+Mise à jour sans coupure, puis retour arrière :
+
+```powershell
+docker tag prix-voiture-api:1.0 prix-voiture-api:2.0
+minikube image load prix-voiture-api:2.0
+kubectl set image deployment/prix-voiture-api api=prix-voiture-api:2.0 -n prix-voiture
+kubectl rollout status deployment/prix-voiture-api -n prix-voiture
+kubectl rollout undo deployment/prix-voiture-api -n prix-voiture
+```
+
+Si `kubectl` répond `x509: certificate signed by unknown authority`, l'antivirus intercepte peut-être la connexion. Avec Avast, ajouter `https://127.0.0.1` aux exceptions du bouclier web, puis relancer `minikube start`.
+
 ## Organisation du dépôt
 
 | Dossier | Contenu |
@@ -130,6 +157,7 @@ Fermer ngrok après usage : il rend Jenkins visible depuis Internet.
 | `ci/` | Entraînement dans la CI |
 | `.github/workflows/` | Pipeline GitHub Actions |
 | `jenkins/` | Serveur Jenkins (image et plugins) |
+| `k8s/` | Manifestes Kubernetes |
 | `docs/` | Réflexion sur les choix du projet |
 
 ## Branches

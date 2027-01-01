@@ -1,0 +1,61 @@
+# Deux copies de l'API, surveillées et remplacées sans coupure
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prix-voiture-api
+  namespace: prix-voiture
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: prix-voiture-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1         # un Pod de plus pendant une mise à jour
+      maxUnavailable: 0   # jamais moins de 2 Pods prêts
+  template:
+    metadata:
+      labels:
+        app: prix-voiture-api
+    spec:
+      containers:
+        - name: api
+          image: prix-voiture-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: prix-voiture-config
+          # Le Pod sort du Service avant de s'arrêter : aucune requête perdue
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
+          # Le démarrage (chargement du modèle) peut prendre jusqu'à 2 minutes
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 24
+          # Prêt à recevoir des requêtes ?
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+          # Encore en vie ? Sinon, redémarrage
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 10
+          resources:
+            requests:        # réservé
+              cpu: 100m
+              memory: 384Mi
+            limits:          # plafond
+              cpu: "1"
+              memory: 1Gi

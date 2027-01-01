@@ -1,0 +1,9 @@
+# Configuration de l'API, séparée de l'image
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prix-voiture-config
+  namespace: prix-voiture
+data:
+  # dossier du modèle dans l'image (registry/exporter_modele.py)
+  MODEL_URI: "model"

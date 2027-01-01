@@ -1,0 +1,14 @@
+# Adresse stable devant les Pods, avec répartition des requêtes
+apiVersion: v1
+kind: Service
+metadata:
+  name: prix-voiture-api
+  namespace: prix-voiture
+spec:
+  type: NodePort
+  selector:
+    app: prix-voiture-api
+  ports:
+    - port: 8000
+      targetPort: 8000
+      nodePort: 30080

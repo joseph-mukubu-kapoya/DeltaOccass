@@ -86,3 +86,20 @@ Nous avons aussi essayé une forêt de profondeur 20 sans minimum par feuille : 
 **Pourquoi démarrer le conteneur avant de publier ?** Les tests vérifient le code, pas l'image. Une image à laquelle il manquerait le modèle passerait les tests et planterait au démarrage.
 
 **Que fait le webhook ?** À chaque push, GitHub prévient Jenkins. ngrok est nécessaire parce que Jenkins tourne sur notre poste, que GitHub ne peut pas joindre.
+
+## Partie 7 : Kubernetes
+
+**Qu'apporte Kubernetes par rapport à Compose ?** Deux copies de l'API derrière une adresse unique, le remplacement automatique d'une copie perdue et des mises à jour sans coupure.
+
+**Comment la coupure est-elle évitée ?** Avec `maxUnavailable: 0`, un ancien Pod ne s'arrête que lorsqu'un nouveau répond à `/health`. La pause `preStop` de 5 secondes laisse le temps au Service de ne plus lui envoyer de requêtes.
+
+**Ce que nous avons vérifié sur Minikube :**
+
+| Essai | Résultat |
+|---|---|
+| Passage de 1.0 à 2.0 pendant un envoi continu de requêtes | 133 réponses 200 sur 133 |
+| Déploiement d'une image qui n'existe pas (9.9) | Les deux Pods en place continuent de répondre |
+| `rollout undo` | Retour à l'image 2.0 |
+| Suppression d'un Pod | Un remplaçant est créé aussitôt |
+
+L'image 2.0 était la 1.0 sous un autre nom, comme au TP7 : l'essai porte sur le mécanisme de mise à jour, pas sur un nouveau modèle.
