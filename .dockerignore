@@ -1,0 +1,18 @@
+# Fichiers inutiles dans l'image de l'API
+.git/
+.github/
+venv/
+mlruns/
+mlartifacts/
+mlflow.db
+**/__pycache__/
+.pytest_cache/
+notebooks/
+docs/
+Docs/
+jenkins/
+k8s/
+# ford_clean.csv reste disponible : le service d'enregistrement en a besoin
+data/*.csv
+!data/ford_clean.csv
+.env
