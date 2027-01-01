@@ -42,12 +42,21 @@ python data/prepare_data.py
 
 Le notebook `notebooks/prix_voiture_model.ipynb` contient l'exploration et la comparaison des essais.
 
+## Suivre les essais avec MLflow
+
+```powershell
+python training/train_mlflow.py   # lance les trois essais
+python training/lire_runs.py      # les compare et affiche le meilleur
+mlflow ui                         # interface : http://localhost:5000
+```
+
 ## Organisation du dépôt
 
 | Dossier | Contenu |
 |---|---|
 | `data/` | Données brutes, nettoyage et données nettoyées |
 | `notebooks/` | Exploration et premier modèle |
+| `training/` | Essais suivis par MLflow et comparaison des runs |
 | `docs/` | Réflexion sur les choix du projet |
 
 ## Branches

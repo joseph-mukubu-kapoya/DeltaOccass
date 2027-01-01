@@ -48,3 +48,11 @@ Nous avons aussi essayé une forêt de profondeur 20 sans minimum par feuille : 
 - Il ne connaît que les Ford vendues au Royaume-Uni.
 - En dessous de 5 000 £, l'erreur moyenne atteint 33 % du prix, contre environ 7 % sur l'ensemble du test. Ces voitures sont rares dans les données.
 - Certains modèles n'apparaissent qu'une fois (Ranger, Escort) : leur prix prédit est peu fiable.
+
+## Partie 3 : le suivi avec MLflow
+
+**Quel est le meilleur modèle, et peut-on le prouver ?** Oui. `training/lire_runs.py` trie les runs de l'expérience `prix-voitures` par RMSE de validation croissant : l'essai 3 arrive en tête avec 1 254 £. Contrairement au F1 des TP, le RMSE est une erreur, donc le plus petit est le meilleur.
+
+**Peut-on retrouver le modèle d'un essai précis ?** Oui. Chaque run garde ses paramètres, ses métriques et son modèle, encodage compris. Rien n'est écrasé.
+
+**Un camarade peut-il refaire le même travail ?** Oui pour les résultats : données versionnées, `random_state` fixé, versions notées. Mais `mlflow.db` et `mlruns/` restent sur notre poste : il doit relancer les scripts pour obtenir ses propres runs.
