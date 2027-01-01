@@ -36,7 +36,7 @@ Il faut Python 3.11. Toutes les commandes se lancent depuis la racine du projet.
 ```powershell
 py -3.11 -m venv venv
 .\venv\Scripts\Activate.ps1
-pip install pandas==3.0.5 scikit-learn==1.9.1 mlflow==3.17.1 jupyter matplotlib
+pip install -r requirements.txt -r requirements-dev.txt jupyter matplotlib
 python data/prepare_data.py
 ```
 
@@ -50,6 +50,33 @@ python training/lire_runs.py      # les compare et affiche le meilleur
 mlflow ui                         # interface : http://localhost:5000
 ```
 
+## Registry et API
+
+```powershell
+python registry/register_model.py    # inscrit le meilleur run, alias champion
+python registry/exporter_modele.py   # copie le champion dans api/model
+pytest tests/test_ci.py -v           # tests automatiques, sans serveur
+uvicorn app:app --app-dir api --port 8000
+python tests/test_api.py             # dans un second terminal
+```
+
+Sans relancer les trois essais, `python registry/enregistrer_local.py` remplace `register_model.py`.
+
+La page http://localhost:8000/docs permet d'essayer l'API. Exemple de requête `POST /predict` :
+
+```json
+{"model": "Fiesta", "year": 2017, "transmission": "Manual", "mileage": 15000,
+ "fuelType": "Petrol", "tax": 145, "mpg": 57.7, "engineSize": 1.0}
+```
+
+Réponse :
+
+```json
+{"prix": 11179, "devise": "GBP", "message": "Prix estimé : 11179 £"}
+```
+
+Une donnée invalide (année 2060, modèle inconnu, kilométrage négatif) est refusée avec le code 422.
+
 ## Organisation du dépôt
 
 | Dossier | Contenu |
@@ -57,6 +84,9 @@ mlflow ui                         # interface : http://localhost:5000
 | `data/` | Données brutes, nettoyage et données nettoyées |
 | `notebooks/` | Exploration et premier modèle |
 | `training/` | Essais suivis par MLflow et comparaison des runs |
+| `registry/` | Inscription, chargement et export du modèle champion |
+| `api/` | API FastAPI |
+| `tests/` | Tests de l'API |
 | `docs/` | Réflexion sur les choix du projet |
 
 ## Branches

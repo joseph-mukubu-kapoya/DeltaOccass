@@ -56,3 +56,15 @@ Nous avons aussi essayé une forêt de profondeur 20 sans minimum par feuille : 
 **Peut-on retrouver le modèle d'un essai précis ?** Oui. Chaque run garde ses paramètres, ses métriques et son modèle, encodage compris. Rien n'est écrasé.
 
 **Un camarade peut-il refaire le même travail ?** Oui pour les résultats : données versionnées, `random_state` fixé, versions notées. Mais `mlflow.db` et `mlruns/` restent sur notre poste : il doit relancer les scripts pour obtenir ses propres runs.
+
+## Partie 4 : le registry et l'API
+
+**Comment désigner le modèle officiel ?** Avec l'alias `champion` : l'adresse `models:/prix-voiture-model@champion` mène toujours à la bonne version. `registry/deplacer_alias.py` montre qu'on change de champion, puis qu'on revient en arrière, sans toucher au code.
+
+**Comment une application utilise-t-elle le modèle ?** Elle envoie une voiture en JSON à `POST /predict` et reçoit un prix. Elle n'a besoin ni de scikit-learn ni de MLflow.
+
+**Que se passe-t-il quand le champion change ?** On déplace l'alias et on redémarre l'API. Les applications clientes ne changent pas.
+
+**Pourquoi un pipeline plutôt que `get_dummies` comme dans les TP ?** L'encodage est enregistré avec le modèle. L'API envoie les données telles quelles et ne peut pas les encoder autrement qu'à l'entraînement.
+
+**Pourquoi des bornes strictes dans l'API ?** Une année 2060 ou un modèle « Clio » donnerait un prix sans valeur. L'API répond 422 et indique le champ en cause.

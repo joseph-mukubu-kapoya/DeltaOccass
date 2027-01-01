@@ -24,3 +24,4 @@ data/*.csv
 # Secrets
 .env
 *.token
+pytest-cache-files-*/
